@@ -166,6 +166,8 @@ const restTxt=s=>s%60===0?s/60+' dk':s%30===0?String(s/60).replace('.',',')+' dk
 const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
 
 const E=(n,sets,rep,lo,hi,rir,rest,note,kind)=>({n,sets,rep,lo,hi,rir,rest,note:note||'',kind:kind||'kg'});
+const hasKg=e=>e.kind==='kg'||e.kind==='kgtime';
+const isTime=e=>e.kind==='time'||e.kind==='kgtime';
 const IMGBASE='img/';
 const HOW={
 'Hack squat / back squat':['Hack_Squat','hack squat',['Sırt ve omuzlar pedlere yapışık, ayaklar platformda omuz genişliğinde','Dizleri ayak uçları yönünde bükerek kontrollü in, topuklar kalkmasın','Topuklardan iterek kalk, dizleri tam kilitleme']],
@@ -174,6 +176,7 @@ const HOW={
 'Oturarak leg curl':['Seated_Leg_Curl','seated leg curl',['Diz, makinenin dönme ekseniyle aynı hizada','Topuğu kontrollü şekilde aşağı ve geriye çek','Dönüşü yavaş yap, ağırlığı bırakma']],
 'Ayakta calf raise':['Standing_Calf_Raises','standing calf raise',['Ayak önü basamakta, topuklar boşta','Topukları en alta indir, sonra parmak ucunda en üste çık','Üstte 1 sn bekle, yavaş in']],
 'Bantla ayak bileği eversiyonu':[null,'resistance band ankle eversion',['Otur, bandı ayağının dışına dola, diğer ucunu sabitle ya da öbür ayağınla tut','Topuk yerde sabitken ayak tabanını dışa doğru çevir','Yavaşça geri dön; bacağı değil sadece ayak bileğini oynat']],
+'Tek kol carry (suitcase carry)':[null,'suitcase carry exercise',['Bir elinde ağır dambıl ya da kettlebell, diğer kol serbest','Gövde dik, omuzlar aynı hizada; ağırlığın olduğu tarafa eğilme','Kısa ve kontrollü adımlarla yürü ya da yerinde dur, süre bitince el değiştir']],
 'Pallof press':['Pallof_Press','pallof press',['Makaraya yan dur, tutamağı göğsünde iki elle tut','Kolları öne düz uzat, gövdenin makineye dönmesine izin verme','2 sn tut, göğsüne geri getir']],
 'Bench press':['Barbell_Bench_Press_-_Medium_Grip','bench press',['Gözler barın altında, kürek kemikleri geriye ve aşağı sıkışık, ayaklar yerde','Barı kontrollü şekilde göğüs ucu hizasına indir, dirsekler gövdeyle yaklaşık 45°','Göğüsten iterek kaldır, kalça sehpadan kalkmasın']],
 'Göğüs destekli row':['Dumbbell_Incline_Row','chest supported dumbbell row',['Göğsünü eğimli sehpaya daya, kollar aşağıda','Dirsekleri geriye çekip kürek kemiklerini sık','Yavaş indir, göğüs sehpadan kalkmasın']],
@@ -215,8 +218,7 @@ const PLAN={
     E('Leg extension',3,'12–15',12,15,'1–2',75,'Son seti tek bacak · opere tarafa 1 ek tek bacak set'),
     E('Oturarak leg curl',3,'10–12',10,12,'1–2',75),
     E('Ayakta calf raise',3,'10–15',10,15,'1–2',60,'Altta 1 sn bekle'),
-    E('Bantla ayak bileği eversiyonu',2,'15–20',15,20,'2',45,'Greft alınan tarafa öncelik','reps'),
-    E('Pallof press',3,'10 / taraf',10,10,'2',45)]},
+    E('Tek kol carry (suitcase carry)',3,'30–40 sn / taraf',30,40,'2',60,'Gövde dik, yana eğilme · tek dambıl kg','kgtime')]},
   ustA:{t:'Üst A',sub:'Göğüs, sırt, omuz · duruş',type:'lift',warm:'ust',ex:[
     E('Bench press',3,'6–10',6,10,'2',150),
     E('Göğüs destekli row',3,'8–12',8,12,'1–2',120),
@@ -316,18 +318,18 @@ function renderLift(key,P){
   const D=dk(key);let tot=0,done=0;
   const cards=P.ex.map((e,i)=>{
     const n=nSets(e);tot+=n;const L=lastFor(e.n);const ls=L?L.e.sets:[];
-    const unit=e.kind==='time'?' sn':'';
-    const lastTxt=L?'Geçen ('+fmtD(L.s.date)+'): '+ls.map(x=>(e.kind==='kg'&&x[0]!=null?fk(x[0])+' × ':'')+fk(x[1])+unit).join(' · '):'İlk kez: hafif başla, çalışma ağırlığını bul';
+    const unit=isTime(e)?' sn':'';
+    const lastTxt=L?'Geçen ('+fmtD(L.s.date)+'): '+ls.map(x=>(hasKg(e)&&x[0]!=null?fk(x[0])+' × ':'')+fk(x[1])+unit).join(' · '):'İlk kez: hafif başla, çalışma ağırlığını bul';
     const up=L&&e.kind!=='time'&&ls.length>=n&&ls.slice(0,n).every(x=>x[1]!=null&&x[1]>=e.hi);
     let rows='';
     for(let j=0;j<n;j++){
       const v=D.v[i+'-'+j]||{};if(v.d)done++;
       const pl=ls[j]||ls[ls.length-1]||null;
       const pkg=pl&&pl[0]!=null?fk(pl[0]):'';const pr=pl&&pl[1]!=null?fk(pl[1]):String(e.lo);
-      const kgIn=e.kind==='kg'?`<label class="f">kg<input id="kg-${key}-${i}-${j}" data-f="kg" data-i="${i}" data-j="${j}" inputmode="decimal" autocomplete="off" value="${esc(v.kg??'')}" placeholder="${esc(pkg||'kg')}"></label>`:'';
-      rows+=`<div class="set${v.d?' on':''}${e.kind==='kg'?'':' nokg'}"><span class="sn">${j+1}</span>${kgIn}<label class="f">${e.kind==='time'?'saniye':'tekrar'}<input id="r-${key}-${i}-${j}" data-f="r" data-i="${i}" data-j="${j}" inputmode="numeric" autocomplete="off" value="${esc(v.r??'')}" placeholder="${esc(pr)}"></label><button class="ck" data-act="done" data-i="${i}" data-j="${j}" aria-label="${j+1}. seti ${v.d?'geri al':'tamamla'}" aria-pressed="${!!v.d}">${CHECK}</button></div>`;
+      const kgIn=hasKg(e)?`<label class="f">kg<input id="kg-${key}-${i}-${j}" data-f="kg" data-i="${i}" data-j="${j}" inputmode="decimal" autocomplete="off" value="${esc(v.kg??'')}" placeholder="${esc(pkg||'kg')}"></label>`:'';
+      rows+=`<div class="set${v.d?' on':''}${hasKg(e)?'':' nokg'}"><span class="sn">${j+1}</span>${kgIn}<label class="f">${isTime(e)?'saniye':'tekrar'}<input id="r-${key}-${i}-${j}" data-f="r" data-i="${i}" data-j="${j}" inputmode="numeric" autocomplete="off" value="${esc(v.r??'')}" placeholder="${esc(pr)}"></label><button class="ck" data-act="done" data-i="${i}" data-j="${j}" aria-label="${j+1}. seti ${v.d?'geri al':'tamamla'}" aria-pressed="${!!v.d}">${CHECK}</button></div>`;
     }
-    return `<section class="card ex"><div class="exh"><h3>${esc(e.n)}</h3><span class="tgt">${n} × ${esc(e.rep)}</span></div><p class="meta">RIR ${esc(rirOf(e))} · dinlenme ${restTxt(e.rest)}${e.note?' · '+esc(e.note):''}</p><p class="last">${esc(lastTxt)}</p>${howHtml(e.n)}${up?`<p class="up">${e.kind==='kg'?'Geçen sefer tüm setler üst sınırdaydı: ağırlığı %2,5–5 artır':'Üst sınıra ulaştın: zorluğu artır'}</p>`:''}${rows}</section>`;
+    return `<section class="card ex"><div class="exh"><h3>${esc(e.n)}</h3><span class="tgt">${n} × ${esc(e.rep)}</span></div><p class="meta">RIR ${esc(rirOf(e))} · dinlenme ${restTxt(e.rest)}${e.note?' · '+esc(e.note):''}</p><p class="last">${esc(lastTxt)}</p>${howHtml(e.n)}${up?`<p class="up">${hasKg(e)?'Geçen sefer tüm setler üst sınırdaydı: ağırlığı %2,5–5 artır':'Üst sınıra ulaştın: zorluğu artır'}</p>`:''}${rows}</section>`;
   }).join('');
   const W=WARM[P.warm];const wd=W.filter((_,k)=>D.w[k]).length;
   const w=weekNo();
@@ -425,7 +427,7 @@ async function exportData(){
 /* actions */
 function saveWorkout(){
   const key=sel,P=PLAN[key],D=dk(key);
-  const ex=P.ex.map((e,i)=>{const sets=[];for(let j=0;j<nSets(e);j++){const v=D.v[i+'-'+j];if(!v)continue;const r=num(v.r);if(r==null||(!v.d&&v.r===''))continue;sets.push([e.kind==='kg'?num(v.kg):null,r])}return{n:e.n,kind:e.kind,sets}}).filter(x=>x.sets.length);
+  const ex=P.ex.map((e,i)=>{const sets=[];for(let j=0;j<nSets(e);j++){const v=D.v[i+'-'+j];if(!v)continue;const r=num(v.r);if(r==null||(!v.d&&v.r===''))continue;sets.push([hasKg(e)?num(v.kg):null,r])}return{n:e.n,kind:e.kind,sets}}).filter(x=>x.sets.length);
   if(!ex.length){toast('Kaydedilecek set yok. Setleri ✓ ile işaretle.');return}
   const s={id:'s-'+Date.now(),ts:Date.now(),date:today(),day:key,title:P.t,ex};
   if(!S.meta.start){S.meta.start=today();putMeta()}
