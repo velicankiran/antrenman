@@ -197,7 +197,12 @@ const HOW={
 'Kablo lateral raise':['Side_Lateral_Raise','cable lateral raise',['Görselde dambıllı hali var; kabloda aynı hareket tek kolla yapılır','Makaraya yan dur, alttaki tutamağı uzaktaki elinle tut','Kolu omuz hizasına kadar yana kaldır, yavaş indir']],
 'Baş üstü triceps extension':['Standing_Dumbbell_Triceps_Extension','overhead dumbbell triceps extension',['Dambılı iki elle başının üstünde tut','Dirsekleri sabit tutarak dambılı başının arkasına indir','Kollar düzleşene kadar yukarı it, beli kavislendirme']],
 'Hammer curl':['Hammer_Curls','hammer curl',['Avuçlar birbirine bakar','Dirsekler sabit, dambılları omza doğru kaldır','Yavaş indir']],
-'Pallof press':['Pallof_Press','pallof press',['Makaraya yan dur, tutamağı göğsünde iki elle tut','Kolları öne düz uzat, gövdenin makineye dönmesine izin verme','2 sn tut, göğsüne geri getir']]
+'Pallof press':['Pallof_Press','pallof press',['Makaraya yan dur, tutamağı göğsünde iki elle tut','Kolları öne düz uzat, gövdenin makineye dönmesine izin verme','2 sn tut, göğsüne geri getir']],
+'Goblet squat':['Goblet_Squat','goblet squat',['Dambılı göğüs hizasında iki elle tut, ayaklar omuz genişliğinde','Kalçayı geriye ve aşağı indir, dizler ayak uçlarıyla aynı yöne açılsın','Topuklardan iterek kalk, göğüs dik kalsın']],
+'Shoulder press':['Dumbbell_Shoulder_Press','shoulder press machine',['Makinede ya da oturarak dambılla yapılabilir; sırtlık dik','Tutamaklar veya dambıllar omuz hizasında başlasın, beli sırtlığa yapışık tut','Yukarı it, dirsekleri kilitlemeden yavaşça omuz hizasına indir']],
+'Dar tutuş pulldown (V-bar)':['V-Bar_Pulldown','close grip lat pulldown',['V-bar tutamağı tak, dizleri pedin altına sabitle','Göğsü hafif yukarı çıkar, tutamağı göğsün üst kısmına çek; dirsekler gövdeye yakın','Yukarıda kolları tam aç, gövdeyi geriye sallama']],
+'Reverse fly (arka omuz)':['Reverse_Machine_Flyes','reverse pec deck rear delt fly',['Göğsün pede dayalı, tutamaklar omuz hizasında','Kolları hafif bükülü tutarak yana ve geriye aç','Omuzlar kulağa kalkmasın, yavaş geri gel']],
+'Hip adduction makinesi':['Thigh_Adductor','hip adduction makinesi',['Dik otur, pedler bacakların iç tarafında','Bacakları kontrollü şekilde birbirine yaklaştır, iç bacağı sık','Açarken ağırlıkların çarpmasına izin verme, yavaş geri gel']]
 };
 const howOpen=new Set();
 function howHtml(n){const h=HOW[n];if(!h)return'';const[id,q,c]=h;
@@ -205,46 +210,37 @@ function howHtml(n){const h=HOW[n];if(!h)return'';const[id,q,c]=h;
   return `<details class="how" data-how="${esc(n)}"${howOpen.has(n)?' open':''}><summary>Nasıl yapılır?</summary>${img}<ol>${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q+' nasıl yapılır')}" target="_blank" rel="noopener">▶ Video izle (YouTube)</a></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.how')){const n=d.dataset.how;d.open?howOpen.add(n):howOpen.delete(n)}},true);
 const PLAN={
-  altA:{t:'Alt A',sub:'Kuadriseps ve kalça',type:'lift',warm:'alt',ex:[
-    E('Goblet squat → back squat',3,'8–12',8,12,'2',120,'Goblet ile başla, teknik oturunca bara geç'),
-    E('Hip thrust',3,'8–12',8,12,'1–2',120,'Üstte 1 sn kalçayı sık'),
-    E('Leg press',3,'10–15',10,15,'1–2',90),
-    E('Oturarak leg curl',3,'10–15',10,15,'1–2',75),
-    E('Kablo kickback',3,'12–20 / taraf',12,20,'1',60),
-    E('Calf raise',2,'12–15',12,15,'1–2',60),
-    E('Dead bug',3,'8 / taraf',8,8,'2',45,'Nefes vererek, bel yere değsin','reps')]},
-  ustA:{t:'Üst A',sub:'Sırt, göğüs, omuz · istersen sonunda 15 dk eğimli yürüyüş',type:'lift',warm:'ust',ex:[
-    E('Lat pulldown',3,'8–12',8,12,'2',90),
-    E('Makine chest press',3,'8–12',8,12,'2',90),
-    E('Kablo row',3,'10–12',10,12,'1–2',90),
-    E('Oturarak omuz press (dambıl)',3,'8–12',8,12,'2',90,'Tek dambıl kg'),
-    E('Lateral raise',3,'12–20',12,20,'1',60),
-    E('Triceps pushdown',2,'10–15',10,15,'1',60,'Curl ile süperset yapılabilir'),
-    E('Dambıl curl',2,'10–15',10,15,'1',60),
-    E('Yan plank',3,'20–30 sn / taraf',20,30,'–',30,'','time')]},
-  altB:{t:'Alt B',sub:'Kalça ve hamstring',type:'lift',warm:'alt',ex:[
-    E('Romanian deadlift (dambıl veya bar)',3,'8–12',8,12,'2',120,'Sırt nötral, kalçadan menteşe'),
-    E('Bulgarian split squat',3,'8–12 / taraf',8,12,'2',90,'Zorlarsa geri lunge ile başla · tek dambıl kg'),
-    E('Hip abduction makinesi',3,'12–20',12,20,'1',60),
-    E('Leg extension',3,'12–15',12,15,'1–2',75),
-    E('Yüzüstü leg curl',3,'10–12',10,12,'1–2',75),
-    E('45° back extension (kalça odaklı)',2,'12–15',12,15,'2',75),
-    E('Bird dog',3,'8 / taraf',8,8,'2',45,'','reps')]},
-  ustB:{t:'Üst B',sub:'Sırt, göğüs, kol · istersen sonunda 15 dk eğimli yürüyüş',type:'lift',warm:'ust',ex:[
-    E('Destekli barfiks / nötral lat pulldown',3,'6–10',6,10,'2',120,'Destekliyse destek kg yaz'),
-    E('İncline dambıl press',3,'8–12',8,12,'2',90,'Tek dambıl kg'),
-    E('Göğüs destekli row',3,'10–12',10,12,'1–2',90),
-    E('Face pull',3,'12–15',12,15,'1',60,'Duruş ve arka omuz'),
-    E('Kablo lateral raise',2,'12–20',12,20,'1',60),
-    E('Baş üstü triceps extension',2,'10–15',10,15,'1',60,'Hammer curl ile süperset yapılabilir'),
-    E('Hammer curl',2,'10–15',10,15,'1',60),
-    E('Pallof press',3,'10 / taraf',10,10,'2',45)]},
-  kond:{t:'Kondisyon',sub:'Bisiklet veya yürüyüş',type:'cardio'},
-  rest:{t:'Dinlenme',sub:'8–10 bin adım, hafif yürüyüş',type:'rest'}
+  kalcaArka:{t:'Kalça & Arka Bacak',sub:'Sonunda 15 dk eğimli yürüyüş',type:'lift',warm:'alt',ex:[
+    E('Hip thrust',3,'12',12,12,'2',90,'Üstte 1 sn kalçayı sık'),
+    E('Romanian deadlift (dambıl veya bar)',3,'12',12,12,'2',90,'Sırt nötral, kalçadan menteşe'),
+    E('Leg press',3,'12',12,12,'2',90),
+    E('Oturarak leg curl',3,'12',12,12,'1–2',60),
+    E('45° back extension (kalça odaklı)',3,'12',12,12,'2',60),
+    E('Hip abduction makinesi',3,'15',15,15,'1–2',60)]},
+  sirtOmuz:{t:'Sırt, Omuz & Kol',sub:'Sonunda 20 dk tempolu yürüyüş',type:'lift',warm:'ust',ex:[
+    E('Lat pulldown',3,'12',12,12,'2',90),
+    E('Kablo row',3,'12',12,12,'2',90),
+    E('Shoulder press',3,'12',12,12,'2',90,'Makine veya oturarak dambıl'),
+    E('Lateral raise',3,'15',15,15,'1–2',60),
+    E('Triceps pushdown',3,'12',12,12,'1–2',60),
+    E('Dambıl curl',3,'12',12,12,'1–2',60)]},
+  kalcaOn:{t:'Kalça & Ön Bacak',sub:'Sonunda 15 dk eğimli yürüyüş',type:'lift',warm:'alt',ex:[
+    E('Goblet squat',3,'12',12,12,'2',90),
+    E('Bulgarian split squat',3,'10 / taraf',10,10,'2',90,'Tek dambıl kg'),
+    E('Hip thrust',3,'12',12,12,'2',90,'Üstte 1 sn kalçayı sık'),
+    E('Leg extension',3,'12',12,12,'1–2',60),
+    E('Hip adduction makinesi',3,'15',15,15,'1–2',60),
+    E('Hip abduction makinesi',3,'15',15,15,'1–2',60)]},
+  sirtKol:{t:'Sırt, Omuz, Kol & Kalça',sub:'Sonunda 20 dk tempolu yürüyüş',type:'lift',warm:'ust',ex:[
+    E('Dar tutuş pulldown (V-bar)',3,'12',12,12,'2',90),
+    E('Shoulder press',3,'12',12,12,'2',90,'Makine veya oturarak dambıl'),
+    E('Reverse fly (arka omuz)',3,'12',12,12,'1–2',60),
+    E('Baş üstü triceps extension',3,'12',12,12,'1–2',60,'Tek dambıl, iki elle'),
+    E('Hammer curl',3,'12',12,12,'1–2',60),
+    E('45° back extension (kalça odaklı)',3,'15',15,15,'2',60)]}
 };
-const WEEKMAP=['rest','altA','ustA','rest','altB','rest','ustB'];
-const CH=['altA','ustA','altB','ustB'];
-const LIFT=['altA','ustA','altB','ustB'];
+const CH=['kalcaArka','sirtOmuz','kalcaOn','sirtKol'];
+const LIFT=CH;
 const DN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const WARM={
   alt:['Bisiklet veya eğimli yürüyüş 5–6 dk','Glute bridge × 10','Bantla yan yürüyüş × 10','Bodyweight squat × 10, yavaş','Reverse lunge × 5 / taraf','Ayak bileği dorsifleksiyon × 10','İlk harekette 2–3 ısınma seti'],
@@ -279,7 +275,7 @@ let pending=false,confirmDel=null,metaQ=Promise.resolve();
 
 function weekNo(){if(!S.meta.start)return 1;const a=new Date(S.meta.start+'T12:00:00'),b=new Date(today()+'T12:00:00');return Math.max(1,Math.floor((b-a)/864e5/7)+1)}
 const early=()=>weekNo()<=2;
-const nSets=e=>early()?Math.min(2,e.sets):e.sets;
+const nSets=e=>e.sets;
 const rirOf=e=>early()&&e.rir!=='–'?'3':e.rir;
 const sorted=()=>S.sessions.slice().sort((a,b)=>b.ts-a.ts);
 function lastFor(n){for(const s of sorted()){const e=(s.ex||[]).find(x=>x.n===n);if(e&&e.sets&&e.sets.length)return{s,e}}return null}
@@ -304,7 +300,7 @@ function render(){
   else main.innerHTML=renderBody();
 }
 
-function nextKey(){const l=sorted().find(x=>LIFT.includes(x.day));return l?LIFT[(LIFT.indexOf(l.day)+1)%LIFT.length]:'altA'}
+function nextKey(){const l=sorted().find(x=>LIFT.includes(x.day));return l?LIFT[(LIFT.indexOf(l.day)+1)%LIFT.length]:CH[0]}
 function renderDay(){const key=sel,P=PLAN[key];return P.type==='lift'?renderLift(key,P):P.type==='cardio'?renderCardio(P):renderRest(P)}
 
 function renderLift(key,P){
@@ -326,7 +322,7 @@ function renderLift(key,P){
   }).join('');
   const W=WARM[P.warm];const wd=W.filter((_,k)=>D.w[k]).length;
   const w=weekNo();
-  return `<div class="hero"><div class="wrap"><p class="kick">Hafta ${w}${sel===nextKey()?' · sıradaki antrenman':''}</p><h1>${P.t}</h1><p class="sub">${esc(P.sub)} · ${early()?'ilk 2 hafta: 2 set, RIR 3':'tam set, RIR 1–2'}</p><div class="prog"><div class="bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div><b>${done}/${tot} set</b></div></div></div>
+  return `<div class="hero"><div class="wrap"><p class="kick">Hafta ${w}${sel===nextKey()?' · sıradaki antrenman':''}</p><h1>${P.t}</h1><p class="sub">${esc(P.sub)} · ${early()?'ilk 2 hafta: 3 set, hafif başla (RIR 3)':'3 set, RIR 1–2'}</p><div class="prog"><div class="bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div><b>${done}/${tot} set</b></div></div></div>
   <div class="wrap">
   <details class="card"${wd<W.length&&done===0?' open':''}><summary>Isınma <span class="mini">${wd}/${W.length}</span></summary>${W.map((t,k)=>`<label class="chk"><input type="checkbox" data-warm="${k}"${D.w[k]?' checked':''}>${esc(t)}</label>`).join('')}</details>
   ${P.warm==='alt'?'<p class="note">İdrar kaçırma, pelviste basınç hissi ya da öne eğilince karında kabarma olursa ağırlığı azalt, zıplama yapma ve pelvik taban fizyoterapistine danış.</p>':''}
@@ -338,7 +334,7 @@ function renderLift(key,P){
 }
 
 function settings(key){
-  return `<details class="card"><summary>Ayarlar</summary><label class="f" style="margin-top:8px">Program başlangıç tarihi<input type="date" id="st" value="${esc(S.meta.start||'')}"></label><p class="mini">Hafta sayısı ve ilk 2 haftanın 2 set kuralı bu tarihe göre hesaplanır. Boşsa ilk kayıtta bugün atanır.</p><p class="mini">${esc(sync)}</p><button class="btn ghost" data-act="export">Yedeği kaydet / paylaş</button><label class="btn ghost" style="display:grid;place-items:center;margin-top:8px;cursor:pointer">Yedekten geri yükle<input type="file" id="imp" accept="application/json,.json" hidden></label>${key?`<button class="btn ghost" data-act="resetday">Bu günün girişlerini temizle</button>`:''}</details>`;
+  return `<details class="card"><summary>Ayarlar</summary><label class="f" style="margin-top:8px">Program başlangıç tarihi<input type="date" id="st" value="${esc(S.meta.start||'')}"></label><p class="mini">Hafta sayısı ve ilk 2 haftanın hafif başlangıç kuralı bu tarihe göre hesaplanır. Boşsa ilk kayıtta bugün atanır.</p><p class="mini">${esc(sync)}</p><button class="btn ghost" data-act="export">Yedeği kaydet / paylaş</button><label class="btn ghost" style="display:grid;place-items:center;margin-top:8px;cursor:pointer">Yedekten geri yükle<input type="file" id="imp" accept="application/json,.json" hidden></label>${key?`<button class="btn ghost" data-act="resetday">Bu günün girişlerini temizle</button>`:''}</details>`;
 }
 
 function renderCardio(P){
