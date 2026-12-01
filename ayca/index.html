@@ -242,10 +242,6 @@ const PLAN={
 const CH=['kalcaArka','sirtOmuz','kalcaOn','sirtKol'];
 const LIFT=CH;
 const DN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
-const WARM={
-  alt:['Bisiklet veya eğimli yürüyüş 5–6 dk','Glute bridge × 10','Bantla yan yürüyüş × 10','Bodyweight squat × 10, yavaş','Reverse lunge × 5 / taraf','Ayak bileği dorsifleksiyon × 10','İlk harekette 2–3 ısınma seti'],
-  ust:['Bisiklet 5–6 dk','Kol çevirme × 10','Bantla pull-apart × 10','Wall slide × 10','Thoracic rotation × 8 / taraf','Scapular push-up × 10','İlk harekette 2–3 ısınma seti']
-};
 const RUNS=[
   {w:'Hazırlık',p:'Bisiklet, eliptik veya eğimli yürüyüş',d:'30–45 dk, Zone 2',ph:null},
   {w:'1',p:'1 dk koş + 2 dk yürü × 8',d:'Toplam 8 dk koşu',ph:[60,120,8]},
@@ -320,11 +316,9 @@ function renderLift(key,P){
     }
     return `<section class="card ex"><div class="exh"><h3>${esc(e.n)}</h3><span class="tgt">${n} × ${esc(e.rep)}</span></div><p class="meta">RIR ${esc(rirOf(e))} · dinlenme ${restTxt(e.rest)}${e.note?' · '+esc(e.note):''}</p><p class="last">${esc(lastTxt)}</p>${howHtml(e.n)}${up?`<p class="up">${e.kind==='kg'?'Geçen sefer tüm setler üst sınırdaydı: ağırlığı %2,5–5 artır':'Üst sınıra ulaştın: zorluğu artır'}</p>`:''}${rows}</section>`;
   }).join('');
-  const W=WARM[P.warm];const wd=W.filter((_,k)=>D.w[k]).length;
   const w=weekNo();
   return `<div class="hero"><div class="wrap"><p class="kick">Hafta ${w}${sel===nextKey()?' · sıradaki antrenman':''}</p><h1>${P.t}</h1><p class="sub">${esc(P.sub)} · ${early()?'ilk 2 hafta: 3 set, hafif başla (RIR 3)':'3 set, RIR 1–2'}</p><div class="prog"><div class="bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div><b>${done}/${tot} set</b></div></div></div>
   <div class="wrap">
-  <details class="card"${wd<W.length&&done===0?' open':''}><summary>Isınma <span class="mini">${wd}/${W.length}</span></summary>${W.map((t,k)=>`<label class="chk"><input type="checkbox" data-warm="${k}"${D.w[k]?' checked':''}>${esc(t)}</label>`).join('')}</details>
   ${P.warm==='alt'?'<p class="note">İdrar kaçırma, pelviste basınç hissi ya da öne eğilince karında kabarma olursa ağırlığı azalt, zıplama yapma ve pelvik taban fizyoterapistine danış.</p>':''}
   ${cards}
   <button class="btn red" data-act="finish">Antrenmanı kaydet</button>
