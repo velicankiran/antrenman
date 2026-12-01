@@ -184,6 +184,8 @@ const HOW={
 'Oturarak omuz press (dambıl)':['Dumbbell_Shoulder_Press','oturarak dambıl omuz press',['Sırtlık dik, dambıllar omuz hizasında','Yukarı iterken beli sırtlığa yapışık tut','Dambılları kulak hizasına kadar kontrollü indir']],
 'Overhead press (ayakta, barbell)':['Standing_Military_Press','standing barbell overhead press',['Bar köprücük kemiğinin üstünde, eller omuz genişliğinde, ayaklar kalça genişliğinde','Kalçayı ve karnı sık, beli öne çukurlaştırmadan barı yüzünün önünden düz yukarı it','Tepede başını hafif öne al, barı kontrollü şekilde köprücük kemiğine indir']],
 'Lat pulldown':['Wide-Grip_Lat_Pulldown','lat pulldown',['Barı omuz genişliğinden biraz geniş tut, göğsünü hafif kaldır','Dirsekleri aşağı ve yanlara çekerek barı köprücük kemiğine indir','Geriye sallanma, yukarıda kolları tam aç']],
+'Pec deck / kablo fly':['Butterfly','pec deck fly',['Koltuğu kollar omuz hizasında olacak şekilde ayarla, dirsekler hafif bükülü','Kolları göğsün önünde birleştir, göğsü sık; omuzlar öne kaçmasın','Göğüste esnemeyi hissedecek kadar kontrollü geri aç']],
+'Kablo lateral raise':[null,'cable lateral raise',['Makaraya yan dur, alttaki makarayı karşı elinle tut','Dirsek hafif bükülü, kolu yana omuz hizasına kadar kaldır; gövdeyi sallama','Yavaşça indir, tüm tekrarlardan sonra taraf değiştir']],
 'Lateral raise':['Side_Lateral_Raise','dumbbell lateral raise',['Dirsekler hafif bükülü, dambıllar yanında','Kolları omuz hizasına kadar yana kaldır, omuzlar kulağa doğru kalkmasın','Yavaş indir, gövdeyle sallanma']],
 'Triceps pushdown':['Triceps_Pushdown','triceps pushdown',['Dirsekler gövdenin yanında sabit','Kollar tamamen düzleşene kadar aşağı it','Dirsekleri oynatmadan yavaşça geri bırak']],
 'Barbell curl':['Barbell_Curl','barbell curl',['Barı omuz genişliğinde, avuçlar öne bakacak şekilde tut','Dirsekler gövdenin yanında sabit, barı omuza doğru kaldır; gövdeyi geriye sallama','Kollar tam açılana kadar kontrollü indir']],
@@ -217,7 +219,7 @@ const PLAN={
     E('Hack squat / back squat',3,'6–10',6,10,'2',150,'Diz ağrısızsa derinliği kademeli artır'),
     E('Bulgarian split squat',3,'8–12 / taraf',8,12,'2',120,'Opere taraftan başla · tek dambıl kg'),
     E('Leg extension',3,'12–15',12,15,'1–2',75,'Son seti tek bacak · opere tarafa 1 ek tek bacak set'),
-    E('Oturarak leg curl',3,'10–12',10,12,'1–2',75),
+    E('Oturarak leg curl',4,'10–12',10,12,'1–2',75),
     E('Step-up (dambıl)',3,'8–10 / taraf',8,10,'2',90,'Opere taraftan başla · kutu diz hizası veya altı · tek dambıl kg'),
     E('Ayakta calf raise',3,'10–15',10,15,'1–2',60,'Altta 1 sn bekle'),
     E('Tek kol carry (suitcase carry)',3,'30–40 sn / taraf',30,40,'2',60,'Gövde dik, yana eğilme · tek dambıl kg','kgtime')]},
@@ -225,8 +227,9 @@ const PLAN={
     E('Bench press',3,'6–10',6,10,'2',150),
     E('Göğüs destekli row',3,'8–12',8,12,'1–2',120),
     E('Overhead press (ayakta, barbell)',3,'6–10',6,10,'2',150,'Kalça ve karın sıkı, bele yaslanma'),
-    E('Lat pulldown',3,'10–12',10,12,'1–2',90),
-    E('Lateral raise',3,'12–20',12,20,'1',60),
+    E('Lat pulldown',4,'10–12',10,12,'1–2',90),
+    E('Pec deck / kablo fly',3,'12–15',12,15,'1',60,'Lateral raise ile süperset yapılabilir'),
+    E('Lateral raise',4,'12–20',12,20,'1',60),
     E('Triceps pushdown',2,'10–15',10,15,'1',60,'Curl ile süperset yapılabilir'),
     E('Barbell curl',2,'8–12',8,12,'1–2',75,'Bilek zorlanırsa EZ bar kullan'),
     E('Face pull',3,'12–15',12,15,'1',60,'Duruş: dirsekler yüksek, sonda kürek kemiklerini sık')]},
@@ -234,16 +237,16 @@ const PLAN={
     E('Romanian deadlift',3,'6–10',6,10,'2',150,'Sırt nötral, kalçadan menteşe'),
     E('Leg press',3,'10–15',10,15,'1–2',120,'Son seti tek bacak · opere taraftan başla'),
     E('Hip thrust',3,'8–12',8,12,'1–2',120),
-    E('Yüzüstü leg curl / Nordic',3,'6–10',6,10,'2',90,"Nordic'e 4. haftadan sonra geç"),
+    E('Yüzüstü leg curl / Nordic',4,'6–10',6,10,'2',90,"Nordic'e 4. haftadan sonra geç"),
     E('Walking lunge',2,'10 / taraf',10,10,'2',90,'Tek dambıl kg'),
     E('Oturarak calf raise',3,'12–20',12,20,'1–2',60),
-    E('Tek ayak denge (yastık/Bosu)',3,'30 sn / taraf',30,30,'–',30,'Gözler açık → kapalı','time'),
     E('Dead bug',3,'10 / taraf',10,10,'2',45,'','reps')]},
   ustB:{t:'Üst B',sub:'Sırt, göğüs, kol',type:'lift',warm:'ust',ex:[
     E('Barfiks (gerekirse destekli)',3,'6–10',6,10,'2',150,'Destekliyse destek kg yaz'),
     E('İncline barbell press',3,'6–10',6,10,'2',150,'Sehpa ~30°'),
-    E('Kablo row',3,'10–12',10,12,'1–2',90),
+    E('Kablo row',4,'10–12',10,12,'1–2',90),
     E('Makine chest press / dips',3,'10–12',10,12,'1–2',90),
+    E('Kablo lateral raise',3,'12–20 / taraf',12,20,'1',60,'Tek kol, makara el hizasında'),
     E('Reverse fly (arka omuz)',3,'12–20',12,20,'1',60),
     E('Baş üstü triceps extension',3,'10–15',10,15,'1',60,'Hammer curl ile süperset yapılabilir'),
     E('Hammer curl',3,'10–15',10,15,'1',60),
@@ -256,7 +259,7 @@ const CH=['altA','ustA','altB','ustB','kond'];
 const LIFT=['altA','ustA','altB','ustB'];
 const DN=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
 const WARM={
-  alt:['Bisiklet 5–6 dk (ilk haftalar 8 dk)','Glute bridge × 10','Bantla yan yürüyüş × 10','Bodyweight squat × 10, yavaş','Reverse lunge × 5 / taraf','Ayak bileği dorsifleksiyon × 10','Yarım diz çökük kalça fleksörü esnetme 30 sn / taraf','İlk harekette 2–3 ısınma seti'],
+  alt:['Bisiklet 5–6 dk (ilk haftalar 8 dk)','Glute bridge × 10','Bantla yan yürüyüş × 10','Bodyweight squat × 10, yavaş','Reverse lunge × 5 / taraf','Ayak bileği dorsifleksiyon × 10','Tek ayak denge (yastık/Bosu) 30 sn / taraf, gözler açık → kapalı','Yarım diz çökük kalça fleksörü esnetme 30 sn / taraf','İlk harekette 2–3 ısınma seti'],
   ust:['Bisiklet 5–6 dk','Kol çevirme × 10','Bantla pull-apart × 10','Wall slide × 10','Thoracic rotation × 8 / taraf','Scapular push-up × 10','Foam roller üstünde torakal ekstansiyon × 10','Chin tuck × 10, 3 sn tut','İlk harekette 2–3 ısınma seti']
 };
 const RUNS=[
