@@ -280,6 +280,11 @@ const RUNS=[
 ];
 const CRIT=['Dizde ağrı ve şişlik yok','Quad LSI en az %80–90','10 kontrollü tek bacak squat','30 dk hızlı yürüyüş ağrısız'];
 const ACTS=['Bisiklet','Eliptik','Eğimli yürüyüş','Yürü-koş','Koşu'];
+const MET_LIFT=3.5;
+const MET_ACT={'Bisiklet':6.8,'Eliptik':5,'Eğimli yürüyüş':6,'Yürü-koş':6,'Koşu':9};
+function bodyKg(){const b=(S.meta.body||[]).slice().sort((x,y)=>x.date<y.date?-1:1);return b.length&&b[b.length-1].kg?b[b.length-1].kg:95}
+const kcalOf=(met,min)=>Math.round(met*3.5*bodyKg()/200*min);
+function estMin(D){if(!D||!D.t0)return 60;return Math.min(180,Math.max(15,Math.round(((D.t1||Date.now())-D.t0)/60000)+10))}
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 const defMeta=()=>({start:null,criteria:[false,false,false,false],runWeek:0,body:[],runs:[]});
@@ -346,6 +351,7 @@ function renderLift(key,P){
   <div class="wrap">
   <details class="card"${wd<W.length&&done===0?' open':''}><summary>Isınma <span class="mini">${wd}/${W.length}</span></summary>${W.map((t,k)=>`<label class="chk"><input type="checkbox" data-warm="${k}"${D.w[k]?' checked':''}>${esc(t)}</label>`).join('')}</details>
   ${cards}
+  <div class="card"><label class="f">Antrenman süresi (dk)<input id="dur" inputmode="numeric" autocomplete="off" placeholder="${estMin(D)}"></label><p class="mini" style="margin:6px 0 0">Tahmini harcama: ~${kcalOf(MET_LIFT,estMin(D))} kcal (${esc(fk(bodyKg()))} kg ile). Süre ilk işaretlediğin setten hesaplanır, ısınma için 10 dk eklenir. Boş bırakırsan gri değer kaydedilir.</p></div>
   <button class="btn red" data-act="finish">Antrenmanı kaydet</button>
   <p class="mini">Boş bıraktığın kutuya gri değer kaydedilir. Kaydetmediğin setler bu cihazda bekler.</p>
   ${settings(key)}
@@ -374,7 +380,7 @@ function renderCardio(P){
   <div class="grid2"><label class="f">Aktivite<select id="ra">${ACTS.map(a=>`<option${(R.ph&&a==='Yürü-koş')||(!R.ph&&k===0&&a==='Bisiklet')?' selected':''}>${a}</option>`).join('')}</select></label><label class="f">Süre (dk)<input id="rd" inputmode="numeric" autocomplete="off" placeholder="${R.ph?Math.round((R.ph[0]*R.ph[2]+R.ph[1]*Math.max(R.ph[2]-1,0))/60)+10:40}"></label></div>
   <label class="chk" style="margin-top:8px"><input type="checkbox" id="rs">Önceki seanstan sonra dizde şişlik/ağrı oldu</label>
   <button class="btn red" data-act="runlog">Kaydet</button></section>
-  ${runs.length?`<h2 class="h2">Son kondisyon seansları</h2>${runs.map(r=>`<div class="line"><span>${esc(fmtD(r.date))} · ${esc(r.a)}${r.sw?' · şişlik':''}</span><span>${esc(fk(r.dk))} dk · ${esc(r.w)}</span></div>`).join('')}`:''}
+  ${runs.length?`<h2 class="h2">Son kondisyon seansları</h2>${runs.map(r=>`<div class="line"><span>${esc(fmtD(r.date))} · ${esc(r.a)}${r.sw?' · şişlik':''}</span><span>${esc(fk(r.dk))} dk${r.kcal?' · ~'+esc(r.kcal)+' kcal':''} · ${esc(r.w)}</span></div>`).join('')}`:''}
   ${settings(null)}
   </div>`;
 }
@@ -390,11 +396,12 @@ function renderRest(P){
 function renderHist(){
   const ss=sorted();const wk=Date.now()-7*864e5;
   const thisWeek=ss.filter(s=>s.ts>=wk).length;
+  const wkKcal=ss.filter(s=>s.ts>=wk).reduce((a,s)=>a+(s.kcal||0),0)+(S.meta.runs||[]).filter(r=>r.ts>=wk).reduce((a,r)=>a+(r.kcal||0),0);
   const vol=s=>s.ex.reduce((a,e)=>a+e.sets.reduce((b,x)=>b+(x[0]||0)*(x[1]||0),0),0);
   const list=ss.map(s=>{const sets=s.ex.reduce((a,e)=>a+e.sets.length,0);const c=confirmDel===s.id;
-    return `<details class="card"${c?' open':''}><summary><span><b>${esc(s.title)}</b> <span class="mini">${esc(fmtD(s.date))}</span></span><span class="mini">${sets} set · ${esc(fk(Math.round(vol(s))))} kg</span></summary>${s.ex.map(e=>`<div class="line"><span>${esc(e.n)}</span><span>${e.sets.map(x=>(x[0]!=null?esc(fk(x[0]))+'×':'')+esc(fk(x[1]))).join(' · ')}</span></div>`).join('')}<button class="del" data-act="sdel" data-id="${esc(s.id)}">${c?'Emin misin? Sil':'Bu kaydı sil'}</button></details>`}).join('');
+    return `<details class="card"${c?' open':''}><summary><span><b>${esc(s.title)}</b> <span class="mini">${esc(fmtD(s.date))}</span></span><span class="mini">${sets} set · ${esc(fk(Math.round(vol(s))))} kg${s.kcal?' · ~'+esc(s.kcal)+' kcal':''}</span></summary>${s.ex.map(e=>`<div class="line"><span>${esc(e.n)}</span><span>${e.sets.map(x=>(x[0]!=null?esc(fk(x[0]))+'×':'')+esc(fk(x[1]))).join(' · ')}</span></div>`).join('')}<button class="del" data-act="sdel" data-id="${esc(s.id)}">${c?'Emin misin? Sil':'Bu kaydı sil'}</button></details>`}).join('');
   return `<div class="wrap"><h1 class="title">Geçmiş</h1><p class="mini" style="margin:0">${esc(sync)}</p>
-  <div class="grid2" style="margin-top:12px"><div class="stat"><b>${thisWeek}/4</b><span class="mini">son 7 gün</span></div><div class="stat"><b>${ss.length}</b><span class="mini">toplam antrenman</span></div><div class="stat"><b>${weekNo()}</b><span class="mini">program haftası</span></div></div>
+  <div class="grid2" style="margin-top:12px"><div class="stat"><b>${thisWeek}/4</b><span class="mini">son 7 gün</span></div><div class="stat"><b>${ss.length}</b><span class="mini">toplam antrenman</span></div><div class="stat"><b>${weekNo()}</b><span class="mini">program haftası</span></div><div class="stat"><b>~${wkKcal}</b><span class="mini">kcal, son 7 gün</span></div></div>
   ${ss.length?list:'<section class="card"><p style="margin:0">Henüz kayıt yok. İlk antrenmanını Bugün sekmesinden kaydet.</p></section>'}
   </div>`;
 }
@@ -438,10 +445,11 @@ function saveWorkout(){
   const key=sel,P=PLAN[key],D=dk(key);
   const ex=P.ex.map((e,i)=>{const sets=[];for(let j=0;j<nSets(e);j++){const v=D.v[i+'-'+j];if(!v)continue;const r=num(v.r);if(r==null||(!v.d&&v.r===''))continue;sets.push([hasKg(e)?num(v.kg):null,r])}return{n:e.n,kind:e.kind,sets}}).filter(x=>x.sets.length);
   if(!ex.length){toast('Kaydedilecek set yok. Setleri ✓ ile işaretle.');return}
-  const s={id:'s-'+Date.now(),ts:Date.now(),date:today(),day:key,title:P.t,ex};
+  const dEl=$('#dur'),min=(dEl&&num(dEl.value))||estMin(D),kcal=kcalOf(MET_LIFT,min);
+  const s={id:'s-'+Date.now(),ts:Date.now(),date:today(),day:key,title:P.t,ex,min,kcal};
   if(!S.meta.start){S.meta.start=today();putMeta()}
   putSession(s);sel=nextKey();delete draft[key];lsSet('ant-draft',draft);stopTimer();
-  toast(P.t+' kaydedildi · '+ex.reduce((a,e)=>a+e.sets.length,0)+' set');render();window.scrollTo(0,0);
+  toast(P.t+' kaydedildi · '+ex.reduce((a,e)=>a+e.sets.length,0)+' set · ~'+kcal+' kcal');render();window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;ensureAudio();const act=b.dataset.act;
@@ -452,7 +460,7 @@ document.addEventListener('click',e=>{
     if(v.d)v.d=false;
     else{const row=b.closest('.set'),ki=row.querySelector('[data-f=kg]'),ri=row.querySelector('[data-f=r]');
       if(ki)v.kg=ki.value!==''?ki.value:(ki.placeholder==='kg'?'':ki.placeholder);
-      v.r=ri.value!==''?ri.value:ri.placeholder;v.d=true;
+      v.r=ri.value!==''?ri.value:ri.placeholder;v.d=true;if(!D.t0)D.t0=Date.now();D.t1=Date.now();
       const lastSet=j===nSets(e2)-1,nx=PLAN[key].ex[i+1];
       if(!(lastSet&&!nx))startTimer([{t:'Dinlenme',s:e2.rest,sub:lastSet?'Sıradaki: '+nx.n:'Sıradaki: '+(j+2)+'. set'}]);
       else toast('Son set bitti. Antrenmanı kaydetmeyi unutma.')}
@@ -465,7 +473,8 @@ document.addEventListener('click',e=>{
   else if(act==='runstart'){const R=RUNS[S.meta.runWeek|0];if(R&&R.ph)startTimer(runPhases(R.ph))}
   else if(act==='runlog'){
     const dkv=num($('#rd').value)??num($('#rd').placeholder),sw=$('#rs').checked,R=RUNS[S.meta.runWeek|0];
-    S.meta.runs=(S.meta.runs||[]).concat([{ts:Date.now(),date:today(),a:$('#ra').value,dk:dkv,w:R.w==='Hazırlık'?'Hazırlık':'Hafta '+R.w,sw}]).slice(-150);
+    const act=$('#ra').value,rk=dkv?kcalOf(MET_ACT[act]||6,dkv):null;
+    S.meta.runs=(S.meta.runs||[]).concat([{ts:Date.now(),date:today(),a:act,dk:dkv,kcal:rk,w:R.w==='Hazırlık'?'Hazırlık':'Hafta '+R.w,sw}]).slice(-150);
     if(!S.meta.start)S.meta.start=today();
     if(sw&&(S.meta.runWeek|0)>0){S.meta.runWeek=(S.meta.runWeek|0)-1;toast('Kaydedildi. Şişlik olduğu için bir önceki aşamaya alındı.')}else toast('Kondisyon kaydedildi');
     putMeta();render();
