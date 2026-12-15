@@ -219,38 +219,39 @@ function howHtml(n){const h=HOW[n];if(!h)return'';const[id,q,c]=h;
   return `<details class="how" data-how="${esc(n)}"${howOpen.has(n)?' open':''}><summary>Nasıl yapılır?</summary>${img}<ol>${c.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><a class="vid" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q+' nasıl yapılır')}" target="_blank" rel="noopener">▶ Video izle (YouTube)</a></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.how')){const n=d.dataset.how;d.open?howOpen.add(n):howOpen.delete(n)}},true);
 const PLAN={
-  altA:{t:'Alt A',sub:'Squat odaklı',type:'lift',warm:'alt',ex:[
+  altA:{t:'Alt A',sub:'Squat odaklı · omuz',type:'lift',warm:'alt',ex:[
     E('Hack squat / back squat',3,'6–10',6,10,'2',150,'Diz ağrısızsa derinliği kademeli artır'),
     E('Bulgarian split squat',3,'8–12 / taraf',8,12,'2',120,'Opere taraftan başla · tek dambıl kg'),
     E('Leg extension',3,'12–15',12,15,'1–2',75,'Son seti tek bacak · opere tarafa 1 ek tek bacak set'),
     E('Oturarak leg curl',4,'10–12',10,12,'1–2',75),
     E('Ayakta calf raise',3,'10–15',10,15,'1–2',60,'Altta 1 sn bekle'),
+    E('Lateral raise',4,'12–20',12,20,'1',60),
+    E('Face pull',3,'12–15',12,15,'1',60,'Duruş: dirsekler yüksek, sonda kürek kemiklerini sık'),
     E('Tek kol carry (suitcase carry)',3,'30–40 sn / taraf',30,40,'2',60,'Gövde dik, yana eğilme · tek dambıl kg','kgtime')]},
-  ustA:{t:'Üst A',sub:'Göğüs, sırt, omuz · duruş',type:'lift',warm:'ust',ex:[
+  ustA:{t:'Üst A',sub:'Göğüs, sırt, kol',type:'lift',warm:'ust',ex:[
     E('Bench press',3,'6–10',6,10,'2',150),
     E('Lat pulldown',4,'10–12',10,12,'1–2',90),
     E('Overhead press (ayakta, barbell)',3,'6–10',6,10,'2',150,'Kalça ve karın sıkı, bele yaslanma'),
     E('Göğüs destekli row',3,'8–12',8,12,'1–2',120),
     E('Pec deck / kablo fly',3,'12–15',12,15,'1',60),
-    E('Lateral raise',4,'12–20',12,20,'1',60),
+    E('Kablo lateral raise',3,'12–20 / taraf',12,20,'1',60,'Tek kol, makara el hizasında'),
     E('Triceps pushdown',2,'10–15',10,15,'1',60),
-    E('Barbell curl',2,'8–12',8,12,'1–2',75,'Bilek zorlanırsa EZ bar kullan'),
-    E('Face pull',3,'12–15',12,15,'1',60,'Duruş: dirsekler yüksek, sonda kürek kemiklerini sık')]},
-  altB:{t:'Alt B',sub:'Kalça ve hamstring odaklı',type:'lift',warm:'alt',ex:[
+    E('Barbell curl',2,'8–12',8,12,'1–2',75,'Bilek zorlanırsa EZ bar kullan')]},
+  altB:{t:'Alt B',sub:'Kalça ve hamstring odaklı · omuz',type:'lift',warm:'alt',ex:[
     E('Romanian deadlift',3,'6–10',6,10,'2',150,'Sırt nötral, kalçadan menteşe'),
     E('Leg press',3,'10–15',10,15,'1–2',120,'Son seti tek bacak · opere taraftan başla'),
     E('Hip thrust',3,'8–12',8,12,'1–2',120),
     E('Yüzüstü leg curl / Nordic',4,'6–10',6,10,'2',90,"Nordic'e 4. haftadan sonra geç"),
     E('Walking lunge',2,'10 / taraf',10,10,'2',90,'Tek dambıl kg'),
     E('Ayakta calf raise (diz hafif bükülü)',3,'12–20',12,20,'1–2',60,'Dizleri hafif bük, altta 1 sn bekle'),
-    E('Dead bug',3,'10 / taraf',10,10,'2',45,'','reps')]},
-  ustB:{t:'Üst B',sub:'Sırt, göğüs, kol',type:'lift',warm:'ust',ex:[
+    E('Kablo lateral raise',3,'12–20 / taraf',12,20,'1',60,'Tek kol, makara el hizasında'),
+    E('Reverse fly (arka omuz)',3,'12–20',12,20,'1',60)]},
+  ustB:{t:'Üst B',sub:'Sırt, göğüs, kol, omuz',type:'lift',warm:'ust',ex:[
     E('Dar tutuş pulldown (V-bar)',3,'8–12',8,12,'2',120,'Dirsekleri aşağı ve arkaya sür, gövdeyi sallama'),
     E('İncline barbell press',3,'6–10',6,10,'2',150,'Sehpa ~30°'),
     E('Kablo row',4,'10–12',10,12,'1–2',90),
     E('Makine chest press / dips',3,'10–12',10,12,'1–2',90),
-    E('Kablo lateral raise',3,'12–20 / taraf',12,20,'1',60,'Tek kol, makara el hizasında'),
-    E('Reverse fly (arka omuz)',3,'12–20',12,20,'1',60),
+    E('Lateral raise',3,'12–20',12,20,'1',60),
     E('Baş üstü triceps extension',3,'10–15',10,15,'1',60),
     E('Hammer curl',3,'10–15',10,15,'1',60),
     E('Asılı diz çekme',3,'10–15',10,15,'1',60,'Bacakları sallama · kavrama yetmezse dirsek destekli istasyon','reps')]},
